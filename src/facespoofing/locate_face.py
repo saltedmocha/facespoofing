@@ -1,6 +1,7 @@
 import logging
 import os
 import pickle
+import sys
 
 import cv2
 import face_recognition
@@ -94,32 +95,6 @@ def get_name() -> str:
     return name
 
 
-def get_known_data():
-    if os.path.exists(CACHE_FILE):
-        with open(CACHE_FILE, "rb") as file:
-            known_faces, known_names = pickle.load(file)
-    else:
-        known_faces = []
-        known_names = []
-        dbdir = os.listdir(os.path.join(cwd, "db/"))
-
-        for dbfold in dbdir:
-            dbimgdir = os.path.join(cwd, "db", dbfold)
-            dbimgs = os.listdir(dbimgdir)
-
-            for dbimg in dbimgs:
-                image = face_recognition.load_image_file(os.path.join(dbimgdir, dbimg))
-                face_encoding = face_recognition.face_encodings(image)
-                if len(face_encoding) > 0:
-                    known_faces.append(face_encoding[0])
-                    known_names.append(dbfold)
-
-        with open(CACHE_FILE, "wb") as file:
-            pickle.dump((known_faces, known_names), file)
-
-    return known_faces, known_names
-
-
 def draw_detector(frame, face_locations, face_names):
     for (top, right, bottom, left), name in zip(face_locations, face_names):
         cv2.rectangle(frame, (left, top), (right, bottom), (0, 0, 255), 2)
@@ -176,13 +151,13 @@ def read_frames(frame, model):
     return face_encodings, face_locations
 
 
-def read_faces(tolerance=None, model="hog"):
-    if not tolerance:
-        tolerance = 0.6
+def read_faces(tolerance=0.6, model="hog"):
 
     cap = cv2.VideoCapture(0)
     if not cap.isOpened():
         logger.fatal("Failed to open webcam")
+        cap.release()
+        sys.exit(1)
 
     known_faces, known_names = load_known_faces()
 

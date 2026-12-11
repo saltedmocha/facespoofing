@@ -15,7 +15,7 @@ if is_debug != None and is_debug.casefold() == "false":
     level = logging.INFO
 
 file_handler = logging.handlers.RotatingFileHandler(
-    "facespoofing.log", maxBytes=100, backupCount=3
+    "facespoofing.log", maxBytes=1000 * 5, backupCount=3
 )
 file_handler.setLevel(level=level)
 file_handler.setFormatter(formatter)
