@@ -6,11 +6,15 @@ import face_recognition
 import numpy as np
 
 ENCODING_PATH = "faces"
+TOLERANCE_LEVEL = 0.6
+
+
+logger = logging.getLogger()
 
 
 def load_encoding():
     encodings_list = []
-    user_names: list[str] = []
+    user_names = []
 
     for file in os.listdir(ENCODING_PATH):
         if file.endswith("_encoding.npy"):
@@ -23,7 +27,6 @@ def load_encoding():
 
 
 def read_webcam(cap: cv2.VideoCapture, name: str):
-    logger: logging.Logger = logging.getLogger()
     while True:
         res, frame = cap.read()
         if not res:
