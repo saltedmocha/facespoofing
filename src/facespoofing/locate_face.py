@@ -15,7 +15,7 @@ TOLERANCE_LEVEL = 0.6
 logger = logging.getLogger()
 
 
-def load_known_faces(cwd):
+def load_known_faces():
 
     try:
         with open(CACHE_FILE, "rb") as file:
@@ -50,7 +50,7 @@ def load_known_faces(cwd):
                 updated_cache[relative_path] = cached
 
             else:
-                print(f"Processing: {relative_path}")
+                logger.info(f"PRocessing image file: {image_path}")
 
                 image = face_recognition.load_image_file(image_path)
                 encodings = face_recognition.face_encodings(image)
@@ -143,7 +143,40 @@ def draw_detector(frame, face_locations, face_names):
         )
 
 
-def read_faces(tolerance=None):
+def compare_faces(known_faces, known_names, face_encoding, face_names, tolerance):
+    name = "Unknown"
+
+    if known_faces:
+        distances = face_recognition.face_distance(known_faces, face_encoding)
+
+        best_match = distances.argmin()
+        best_distance = float(distances[best_match])
+
+        if best_distance <= tolerance:
+            match_score = (1 - best_distance / tolerance) * 100
+
+            name = f"{known_names[best_match]} Confidence: {match_score:.1f}% tolerance: {tolerance}"
+
+    face_names.append(name)
+
+
+def read_frames(frame, model):
+    small_frame = cv2.resize(frame, (0, 0), fx=0.5, fy=0.5)
+    rgb_frame = cv2.cvtColor(small_frame, cv2.COLOR_BGR2RGB)
+    face_locations = face_recognition.face_locations(
+        rgb_frame, model=model, number_of_times_to_upsample=0
+    )
+    face_encodings = face_recognition.face_encodings(rgb_frame, face_locations)
+
+    face_locations = [
+        (top * 2, right * 2, bottom * 2, left * 2)
+        for top, right, bottom, left in face_locations
+    ]
+
+    return face_encodings, face_locations
+
+
+def read_faces(tolerance=None, model="hog"):
     if not tolerance:
         tolerance = 0.6
 
@@ -151,7 +184,7 @@ def read_faces(tolerance=None):
     if not cap.isOpened():
         logger.fatal("Failed to open webcam")
 
-    known_faces, known_names = get_known_data()
+    known_faces, known_names = load_known_faces()
 
     face_locations = []
     face_encodings = []
@@ -162,39 +195,19 @@ def read_faces(tolerance=None):
         if not ret:
             logger.critical("Failed to read frames")
             break
-        small_frame = cv2.resize(frame, (0, 0), fx=0.5, fy=0.5)
-        rgb_frame = cv2.cvtColor(small_frame, cv2.COLOR_BGR2RGB)
-        face_locations = face_recognition.face_locations(
-            rgb_frame, model="hog", number_of_times_to_upsample=0
-        )
-        face_encodings = face_recognition.face_encodings(rgb_frame, face_locations)
 
-        face_locations = [
-            (top * 2, right * 2, bottom * 2, left * 2)
-            for top, right, bottom, left in face_locations
-        ]
-
+        face_encodings, face_locations = read_frames(frame, model)
         face_names = []
         for face_encoding in face_encodings:
-            name = "Unknown"
-
-            if known_faces:
-                distances = face_recognition.face_distance(known_faces, face_encoding)
-
-                best_match = distances.argmin()
-                best_distance = float(distances[best_match])
-
-                if best_distance <= tolerance:
-                    match_score = (1 - best_distance / tolerance) * 100
-
-                    name = f"{known_names[best_match]} Confidence: {match_score:.1f}% tolerance: {tolerance}"
-
-            face_names.append(name)
+            compare_faces(
+                known_faces, known_names, face_encoding, face_names, tolerance
+            )
 
         draw_detector(frame, face_locations, face_names)
         cv2.imshow("Facespoofing", frame)
 
         if cv2.waitKey(1) & 0xFF == ord("q"):
+            logger.info("Cleaning up")
             break
 
     cap.release()
