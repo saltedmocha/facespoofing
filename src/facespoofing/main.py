@@ -21,4 +21,4 @@ def main() -> None:
     args = arg_parser.parse_args()
     logger.info(f"Using tolerance level: {args.tolerance}")
     logger.info(f"Using {args.model} model")
-    read_faces(args.tolerance)
+    read_faces(args.tolerance, args.model)
