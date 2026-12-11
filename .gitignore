@@ -1,14 +1,9 @@
-*
+.venv/
+.ruff_cache/
+__pycache__/
 
-^db/
-^db/*
+facespoofing.log*
+known_faces.pkl
+requirements.txt
 
-^src/
-^src/**/*.py
-
-^.gitignore
-^.python-version
-^README.md
-^pyproject.toml
-
-^uv.lock
+db/**/
