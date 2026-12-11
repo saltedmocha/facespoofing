@@ -1,10 +1,14 @@
-# Python-generated files
-__pycache__/
-*.py[oc]
-build/
-dist/
-wheels/
-*.egg-info
+*
 
-#Virtual environments
-.venv
+^db/
+^db/*
+
+^src/
+^src/**/*.py
+
+^.gitignore
+^.python-version
+^README.md
+^pyproject.toml
+
+^uv.lock
