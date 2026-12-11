@@ -7,7 +7,7 @@ from facespoofing.locate_face import read_faces
 
 cv2.startWindowThread()
 cv2.namedWindow("Facespoofing")
-cv2.createTrackbar("Brightness", "Facespoofing", 0, 255, lambda x: None)
+cv2.createTrackbar("Brightness", "Facespoofing", 126, 255, lambda x: None)
 
 
 logger = logging.getLogger()
