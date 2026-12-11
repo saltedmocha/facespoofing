@@ -12,6 +12,9 @@ DB_DIR = os.path.join(cwd, "db")
 ENCODING_PATH = "db"
 TOLERANCE_LEVEL = 0.6
 
+FAR_COUNTER = 0
+FRR_COUNTER = 0
+
 
 logger = logging.getLogger()
 
@@ -119,20 +122,18 @@ def draw_detector(frame, face_locations, face_names):
 
 
 def compare_faces(known_faces, known_names, face_encoding, face_names, tolerance):
-    name = "Unknown"
+    name = None
 
     if known_faces:
         distances = face_recognition.face_distance(known_faces, face_encoding)
 
-        best_match = distances.argmin()
-        best_distance = float(distances[best_match])
+        best_match = min(range(len(distances)), key=lambda i: distances[i])
+        best_distance = distances[best_match]
 
         if best_distance <= tolerance:
-            match_score = (1 - best_distance / tolerance) * 100
+            name = f"{known_names[best_match]} tolerance: {tolerance}"
 
-            name = f"{known_names[best_match]} Confidence: {match_score:.1f}% tolerance: {tolerance}"
-
-    face_names.append(name)
+    face_names.append(name if name is not None else "Unknown")
 
 
 def read_frames(frame, model):
