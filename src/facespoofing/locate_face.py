@@ -41,6 +41,7 @@ def load_known_faces():
 
             image_path = os.path.join(dbimgdir, dbimg)
             relative_path = os.path.relpath(image_path, DB_DIR)
+            logger.info(f"Processing image file: {image_path}")
 
             stat = os.stat(image_path)
 
@@ -54,8 +55,6 @@ def load_known_faces():
                 updated_cache[relative_path] = cached
 
             else:
-                logger.info(f"PRocessing image file: {image_path}")
-
                 image = face_recognition.load_image_file(image_path)
                 encodings = face_recognition.face_encodings(image)
 
@@ -153,14 +152,13 @@ def read_frames(frame, model):
 
 
 def read_faces(tolerance=0.6, model="hog"):
+    known_faces, known_names = load_known_faces()
 
     cap = cv2.VideoCapture(0)
     if not cap.isOpened():
         logger.fatal("Failed to open webcam")
         cap.release()
         sys.exit(1)
-
-    known_faces, known_names = load_known_faces()
 
     face_locations = []
     face_encodings = []
