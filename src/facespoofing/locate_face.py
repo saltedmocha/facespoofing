@@ -98,6 +98,7 @@ def get_name() -> str:
 
 
 def draw_detector(frame, face_locations, face_names):
+
     for (top, right, bottom, left), name in zip(face_locations, face_names):
         cv2.rectangle(frame, (left, top), (right, bottom), (0, 0, 255), 2)
 
@@ -163,12 +164,17 @@ def read_faces(tolerance=0.6, model="hog"):
     face_locations = []
     face_encodings = []
     face_names = []
+    brightness = 255
 
     while True:
         ret, frame = cap.read()
         if not ret:
             logger.critical("Failed to read frames")
             break
+
+        brightness = cv2.getTrackbarPos("Brightness", "Facespoofing") - 127
+        logger.info(f"Brightness at {brightness}")
+        frame = cv2.addWeighted(frame, 1, frame, 0, brightness)
 
         face_encodings, face_locations = read_frames(frame, model)
         face_names = []
@@ -180,7 +186,8 @@ def read_faces(tolerance=0.6, model="hog"):
         draw_detector(frame, face_locations, face_names)
         cv2.imshow("Facespoofing", frame)
 
-        if cv2.waitKey(1) & 0xFF == ord("q"):
+        key = cv2.waitKey(1) & 0xFF
+        if key == ord("q"):
             logger.info("Cleaning up")
             break
 
